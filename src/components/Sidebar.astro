@@ -1,0 +1,182 @@
+---
+import { Image } from "astro:assets";
+import {
+  ArrowUp,
+  BookOpen,
+  BriefcaseBusiness,
+  CodeXml,
+  FileText,
+  FolderKanban,
+  SquareCode,
+  GraduationCap,
+  House,
+  ContactRound,
+  Mail,
+  Menu,
+  MessagesSquare,
+  Network,
+  UserRound,
+  X,
+} from "@lucide/astro";
+import portrait from "../assets/portrait.jpg";
+import { profile, recommendations } from "../data/profile";
+const items = [
+  ["home", "Home", House],
+  ["about", "About Me", UserRound],
+  ["experience", "Professional Experience", BriefcaseBusiness],
+  ["expertise", "Technical Expertise", CodeXml],
+  ["architecture", "Architecture & Engineering", Network],
+  ["projects", "Projects", FolderKanban],
+  ["articles", "Technical Articles", BookOpen],
+  ["education", "Education", GraduationCap],
+  ...(recommendations.some((item) => item.approved)
+    ? [["recommendations", "Recommendations", MessagesSquare] as const]
+    : []),
+  ["resume", "Resume", FileText],
+  ["contact", "Contact", Mail],
+] as const;
+---
+
+<header class="mobile-bar">
+  <a href="/#home" class="monogram" aria-label="Portfolio home">
+    SA
+  </a>
+  <button
+    type="button"
+    id="menu-open"
+    class="icon-button"
+    aria-label="Open navigation"
+    aria-controls="mobile-nav"
+    aria-expanded="false"
+  >
+    <Menu size={22} />
+  </button>
+</header>
+<dialog id="mobile-nav" class="drawer" aria-label="Portfolio navigation">
+  <button
+    type="button"
+    id="menu-close"
+    class="icon-button drawer-close"
+    aria-label="Close navigation"
+  >
+    <X size={22} />
+  </button>
+  <div id="mobile-sidebar"></div>
+</dialog>
+<aside id="desktop-sidebar" class="sidebar">
+  <div id="sidebar-content" class="side-content">
+    <div class="side-profile">
+      <a href="/#home" aria-label="Portfolio home">
+        <Image
+          src={portrait}
+          alt=""
+          width={160}
+          height={160}
+          fit="cover"
+          position="top"
+          loading="eager"
+        />
+      </a>
+      <strong>{profile.name}</strong>
+      <span>Software Architect</span>
+      <div class="socials">
+        <a href={profile.linkedin} aria-label="LinkedIn">
+          <ContactRound size={17} />
+        </a>
+        {profile.github && (
+          <a href={profile.github} aria-label="GitHub">
+            <SquareCode size={17} />
+          </a>
+        )}
+        <a href={`mailto:${profile.email}`} aria-label="Email">
+          <Mail size={17} />
+        </a>
+      </div>
+    </div>
+    <nav aria-label="Portfolio sections">
+      {items.map(([id, label, Icon]) => (
+        <a href={`/#${id}`} data-section={id}>
+          <Icon size={17} aria-hidden="true" />
+          {label}
+        </a>
+      ))}
+    </nav>
+    <div class="sidebar-footer">
+      <small>© {new Date().getUTCFullYear()} Sajeevan Alagendirarajah</small>
+    </div>
+  </div>
+</aside>
+<a href="#home" class="back-top" id="back-top" aria-label="Back to top" hidden>
+  <ArrowUp size={20} />
+</a>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#mobile-nav")!;
+  const open = document.querySelector<HTMLButtonElement>("#menu-open")!;
+  const content = document.querySelector("#sidebar-content")!;
+  const desktop = document.querySelector("#desktop-sidebar")!;
+  const mobile = document.querySelector("#mobile-sidebar")!;
+  const narrow = matchMedia("(max-width: 860px)");
+  function syncNavigation() {
+    if (!narrow.matches && dialog.open) dialog.close();
+    (narrow.matches ? mobile : desktop).append(content);
+  }
+  narrow.addEventListener("change", syncNavigation);
+  syncNavigation();
+  open.addEventListener("click", () => {
+    dialog.showModal();
+    open.setAttribute("aria-expanded", "true");
+  });
+  document
+    .querySelector("#menu-close")
+    ?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () =>
+    open.setAttribute("aria-expanded", "false"),
+  );
+
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>("[data-section]"),
+  ];
+  const sections = links.flatMap((link) => {
+    const section = document.getElementById(link.dataset.section ?? "");
+    if (!section) return [];
+    link.setAttribute("href", "#" + section.id);
+    link.addEventListener("click", () => {
+      if (!dialog.open) return;
+      dialog.close();
+      section.focus({ preventScroll: true });
+    });
+    return [section];
+  });
+  const back = document.querySelector<HTMLElement>("#back-top")!;
+  let pending = false;
+  function syncScroll() {
+    pending = false;
+    const marker = Math.min(innerHeight * 0.32, 235);
+    const active =
+      [...sections]
+        .reverse()
+        .find((section) => section.getBoundingClientRect().top <= marker) ??
+      sections[0];
+    for (const link of links) {
+      if (link.dataset.section === active?.id)
+        link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    back.hidden = scrollY < 480;
+  }
+  addEventListener(
+    "scroll",
+    () => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(syncScroll);
+      }
+    },
+    { passive: true },
+  );
+  addEventListener("resize", syncScroll);
+  syncScroll();
+</script>

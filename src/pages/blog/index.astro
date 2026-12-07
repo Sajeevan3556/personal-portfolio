@@ -1,0 +1,47 @@
+---
+import Layout from "../../layouts/Base.astro";
+import { publishedArticles } from "../../data/articles";
+import { profile } from "../../data/profile";
+const articles = await publishedArticles();
+---
+
+<Layout
+  title={`Engineering Blog | ${profile.name}`}
+  description="Technical articles on distributed systems, backend engineering and production reliability."
+>
+  <main id="main" class="reading">
+    <a class="button plain" href="/#articles">
+      Back to portfolio
+    </a>
+    <h1>Engineering Blog</h1>
+    <p class="lede">
+      Distributed systems, backend engineering and production reliability.
+    </p>
+    {articles.length ? (
+      <div class="cards two">
+        {articles.map(({ id, data, body }) => (
+          <article class="card">
+            <p class="eyebrow">{data.category}</p>
+            <h2>
+              <a href={`/blog/${id}/`}>{data.title}</a>
+            </h2>
+            <p>{data.description}</p>
+            <p class="date">
+              <time datetime={data.date.toISOString()}>
+                {data.date.toISOString().slice(0, 10)}
+              </time>{" "}
+              ·{" "}
+              {Math.max(
+                1,
+                Math.ceil((body?.trim().split(/\s+/).length ?? 0) / 220),
+              )}{" "}
+              min read
+            </p>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="panel">The first articles are in preparation.</p>
+    )}
+  </main>
+</Layout>

@@ -1,0 +1,81 @@
+---
+import { Image } from "astro:assets";
+import {
+  ArrowDown,
+  Download,
+  ContactRound,
+  Mail,
+  MapPin,
+  Layers,
+  Network,
+  Landmark,
+} from "@lucide/astro";
+import portrait from "../assets/portrait.jpg";
+import { profile } from "../data/profile";
+---
+
+<section id="home" class="hero" tabindex="-1" aria-labelledby="hero-title">
+  <div class="hero-main">
+    <div class="hero-copy">
+      <p class="eyebrow">Architecture & Engineering</p>
+      <h1 id="hero-title">
+        Sajeevan
+        <br />
+        <span>Alagendirarajah</span>
+      </h1>
+      <p class="hero-role">{profile.headline}</p>
+      <p class="hero-description">{profile.supporting}</p>
+      <div class="actions">
+        <a class="button primary" href="#experience">
+          Explore My Experience <ArrowDown size={17} />
+        </a>
+        <a class="button secondary" href={profile.resume.url} download>
+          <Download size={17} /> Download CV
+        </a>
+      </div>
+      <div class="hero-links">
+        <a href={profile.linkedin}>
+          <ContactRound size={16} /> View My LinkedIn
+        </a>
+        <a href="#contact">
+          <Mail size={16} /> Contact Me
+        </a>
+      </div>
+    </div>
+    <figure class="hero-portrait">
+      <Image
+        src={portrait}
+        width={740}
+        height={910}
+        alt={`Portrait of ${profile.name}`}
+        priority
+      />
+      <figcaption>
+        <MapPin size={15} /> {profile.location}
+      </figcaption>
+    </figure>
+  </div>
+  <div class="hero-facts">
+    <div>
+      <Layers size={21} />
+      <span>
+        <strong>{profile.experience}</strong>
+        <small>Software engineering</small>
+      </span>
+    </div>
+    <div>
+      <Network size={21} />
+      <span>
+        <strong>Distributed systems</strong>
+        <small>Architecture & backend</small>
+      </span>
+    </div>
+    <div>
+      <Landmark size={21} />
+      <span>
+        <strong>Financial technology</strong>
+        <small>Risk, collateral & digital assets</small>
+      </span>
+    </div>
+  </div>
+</section>

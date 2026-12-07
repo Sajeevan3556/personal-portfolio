@@ -1,0 +1,57 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "../styles/global.css";
+import { profile } from "../data/profile";
+
+interface Props {
+  title: string;
+  description?: string;
+  structured?: Record<string, unknown>;
+  noindex?: boolean;
+}
+const {
+  title,
+  description = profile.supporting,
+  structured,
+  noindex,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const social = new URL("/social.jpg", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta
+      property="og:type"
+      content={structured?.["@type"] === "Article" ? "article" : "website"}
+    />
+    <meta property="og:image" content={social} />
+    <meta property="og:image:alt" content={profile.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {structured && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")}
+      />
+    )}
+  </head>
+  <body>
+    <a href="#main" class="skip">
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>

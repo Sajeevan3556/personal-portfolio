@@ -1,0 +1,100 @@
+---
+import { render } from "astro:content";
+import Layout from "../../layouts/Base.astro";
+import { publishedArticles } from "../../data/articles";
+import { profile } from "../../data/profile";
+export async function getStaticPaths() {
+  const entries = await publishedArticles();
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      related: entries
+        .filter(
+          (other) =>
+            other.id !== entry.id &&
+            (other.data.category === entry.data.category ||
+              other.data.tags.some((tag) => entry.data.tags.includes(tag))),
+        )
+        .slice(0, 3),
+    },
+  }));
+}
+const { entry, related } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, category, tags, date } = entry.data;
+const reading = Math.max(
+  1,
+  Math.ceil((entry.body?.trim().split(/\s+/).length ?? 0) / 220),
+);
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  author: { "@type": "Person", name: profile.name, url: Astro.site?.href },
+  image: new URL("/social.jpg", Astro.site).href,
+  keywords: tags,
+};
+---
+
+<Layout
+  title={`${title} | ${profile.name}`}
+  description={description}
+  structured={schema}
+>
+  <main id="main" class="reading">
+    <a class="button plain" href="/blog/">
+      All technical articles
+    </a>
+    <article>
+      <header>
+        <p class="eyebrow">{category}</p>
+        <h1>{title}</h1>
+        <p class="lede">{description}</p>
+        <p class="date">
+          <time datetime={date.toISOString()}>
+            {date.toISOString().slice(0, 10)}
+          </time>{" "}
+          · {reading} min read
+        </p>
+        <ul class="tags">
+          {tags.map((tag) => (
+            <li>{tag}</li>
+          ))}
+        </ul>
+      </header>
+      {headings.length > 0 && (
+        <nav class="panel toc" aria-label="Table of contents">
+          <strong>On this page</strong>
+          <ul>
+            {headings.map((heading) => (
+              <li
+                style={`margin-inline-start: ${Math.max(0, heading.depth - 2)}rem`}
+              >
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div class="article-content">
+        <Content />
+      </div>
+    </article>
+    {related.length > 0 && (
+      <aside>
+        <h2>Related articles</h2>
+        <ul>
+          {related.map((item) => (
+            <li>
+              <a href={`/blog/${item.id}/`}>{item.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </main>
+</Layout>

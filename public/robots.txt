@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sajeevan3556.com/sitemap-index.xml

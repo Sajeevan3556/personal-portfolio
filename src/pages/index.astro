@@ -1,0 +1,467 @@
+---
+import { Image } from "astro:assets";
+import {
+  ArrowDownToLine,
+  BookOpen,
+  Braces,
+  BuildingComplex,
+  Cloud,
+  Database,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Earth,
+  GraduationCap,
+  Layers,
+  ContactRound,
+  Mail,
+  MapPin,
+  Network,
+  Shield,
+  Users,
+  Wallet,
+} from "@lucide/astro";
+import { statSync } from "node:fs";
+import Layout from "../layouts/Base.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Hero from "../components/Hero.astro";
+import Section from "../components/Section.astro";
+import graduationPortrait from "../assets/graduation-portrait.jpg";
+import {
+  profile,
+  education,
+  development,
+  recommendations,
+} from "../data/profile";
+import { experience } from "../data/experience";
+import { skills, additional, areas } from "../data/expertise";
+import { projects } from "../data/projects";
+import { publishedArticles } from "../data/articles";
+
+const articles = await publishedArticles();
+const approved = recommendations.filter((item) => item.approved);
+const icons = [
+  Braces,
+  Layers,
+  GitBranch,
+  Cloud,
+  Database,
+  Wallet,
+  Shield,
+  Users,
+  Network,
+];
+const resumeSize = Math.ceil(
+  statSync("public" + profile.resume.url).size / 1024,
+);
+const resumeDate = new Intl.DateTimeFormat("en", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(new Date(profile.resume.updated));
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: Astro.site?.href,
+  image: new URL("/social.jpg", Astro.site).href,
+  jobTitle: profile.role,
+  worksFor: { "@type": "Organization", name: profile.company },
+  sameAs: [profile.linkedin, profile.github].filter(Boolean),
+  address: { "@type": "PostalAddress", addressCountry: "LK" },
+  knowsAbout: [
+    "Software architecture",
+    "Distributed systems",
+    "Java",
+    "Spring Boot",
+    "Financial technology",
+    "AWS",
+    "Blockchain",
+  ],
+};
+---
+
+<Layout title={`${profile.name} | ${profile.headline}`} structured={person}>
+  <Sidebar />
+  <main id="main" class="main-shell">
+    <Hero />
+    <Section id="about" label="Professional Profile" title="About Me">
+      <div class="about-grid">
+        <Image
+          src={graduationPortrait}
+          width={640}
+          alt={`${profile.name} in graduation attire`}
+        />
+        <div class="about-copy">
+          <h3>Backend engineering with a focus on reliability</h3>
+          <p>
+            I’m a software engineering professional with over nine years of
+            experience building enterprise and financial technology platforms.
+            My work spans railway transportation, real-time risk and collateral
+            management, institutional staking and digital asset tokenization.
+          </p>
+          <p>
+            At ZeroBeta, I lead technical design and engineering delivery while
+            staying close to Java, Spring Boot, Kafka and AWS. I focus on how
+            systems handle failure and how teams can operate and evolve them
+            over time.
+          </p>
+          <dl class="profile-details">
+            <div>
+              <dt>Current role</dt>
+              <dd>
+                {profile.role} · {profile.company}
+              </dd>
+            </div>
+            <div>
+              <dt>Experience</dt>
+              <dd>{profile.experience}</dd>
+            </div>
+            <div>
+              <dt>Education</dt>
+              <dd>BSc (Hons) Engineering, MBA</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{profile.location}</dd>
+            </div>
+            <div>
+              <dt>Specialization</dt>
+              <dd>Backend Engineering & Software Architecture</dd>
+            </div>
+            <div>
+              <dt>Website</dt>
+              <dd>
+                <a href={`https://${profile.domain}`}>{profile.domain}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>LinkedIn</dt>
+              <dd>
+                <a href={profile.linkedin}>Professional profile</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </Section>
+    <Section
+      id="experience"
+      title="Professional Experience"
+      description="From enterprise railway software to technical ownership of distributed fintech platforms."
+    >
+      <ol class="timeline">
+        {experience.map((role) => (
+          <li class="timeline-card card">
+            <div class="timeline-meta">
+              <span>
+                <BuildingComplex size={17} /> {role.company}
+              </span>
+              <span>{role.dates}</span>
+            </div>
+            <h3>{role.progression ? "Career progression" : role.role}</h3>
+            {role.progression && (
+              <ol class="progression">
+                {role.progression.map(
+                  ({ title, dates, work, current, responsibilities }) => (
+                    <li>
+                      {responsibilities ? (
+                        <details open={current}>
+                          <summary>
+                            <strong>{title}</strong>{" "}
+                            <span class="date">{dates}</span>
+                          </summary>
+                          {work && <p class="date role-work">{work}</p>}
+                          <ul class="role-responsibilities">
+                            {responsibilities.map((detail) => (
+                              <li>{detail}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      ) : (
+                        <p>
+                          <strong>{title}</strong>{" "}
+                          <span class="date">{dates}</span>
+                        </p>
+                      )}
+                    </li>
+                  ),
+                )}
+              </ol>
+            )}
+            <p>{role.summary}</p>
+            <details>
+              <summary>Responsibilities and contributions</summary>
+              <ul>
+                {role.details.map((detail) => (
+                  <li>{detail}</li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </Section>
+    <Section id="expertise" title="Technical Expertise">
+      <div class="cards three">
+        {skills.map(([title, values], index) => {
+          const Icon = icons[index];
+          return (
+            <article class="card">
+              <Icon class="card-icon" size={22} />
+              <h3>{title}</h3>
+              <ul class="tags">
+                {values.split(", ").map((value) => (
+                  <li>{value}</li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+      <div class="panel additional">
+        <h3>Additional technical knowledge</h3>
+        <ul class="tags">
+          {additional.map((value) => (
+            <li>{value}</li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+    <Section
+      id="architecture"
+      title="Architecture & Engineering"
+      description="Design considerations and examples drawn from my professional work."
+    >
+      <div class="cards two">
+        {areas.map(([title, challenge, practice]) => (
+          <article class="card">
+            <h3>{title}</h3>
+            <p>{challenge}</p>
+            <p class="practice">{practice}</p>
+          </article>
+        ))}
+      </div>
+      <figure class="panel architecture-diagram">
+        <figcaption>
+          <h3>Reliable asynchronous processing</h3>
+          <p>
+            Illustrative pattern for recording a business change and delivering
+            its event.
+          </p>
+        </figcaption>
+        <ol class="diagram">
+          <li>
+            Business change
+            <br />
+            <small>Service</small>
+          </li>
+          <li>
+            State + outbox
+            <br />
+            <small>Single transaction</small>
+          </li>
+          <li>
+            Publish event
+            <br />
+            <small>Relay and broker</small>
+          </li>
+          <li>
+            Apply once
+            <br />
+            <small>Idempotent consumer</small>
+          </li>
+        </ol>
+        <details>
+          <summary>Other Design Patterns</summary>
+          <p>
+            Transactional outbox, inbox, saga orchestration and choreography,
+            exponential backoff, circuit breakers, dead-letter queues, event
+            sourcing, CQRS, eventual consistency, locking, maker-checker
+            workflows, observability and disaster recovery.
+          </p>
+        </details>
+      </figure>
+    </Section>
+    <Section
+      id="projects"
+      title="Selected Projects"
+      description="Professional work across financial platforms, digital assets and enterprise transportation."
+    >
+      <div class="cards two">
+        {projects.map((project) => (
+          <article class="card project">
+            <p class="eyebrow">{project.domain}</p>
+            <h3>{project.title}</h3>
+            <p>{project.overview}</p>
+            <ul class="tags">
+              {project.stack.map((tool) => (
+                <li>{tool}</li>
+              ))}
+            </ul>
+            <details>
+              <summary>View case study</summary>
+              <dl class="case">
+                <dt>Challenge</dt>
+                <dd>{project.challenge}</dd>
+                <dt>Approach</dt>
+                <dd>{project.approach}</dd>
+                <dt>My contribution</dt>
+                <dd>{project.role}</dd>
+                <dt>Design takeaway</dt>
+                <dd>{project.lesson}</dd>
+              </dl>
+              {project.diagram && (
+                <figure class="project-diagram">
+                  <img
+                    src={project.diagram.src}
+                    alt={project.diagram.alt}
+                    loading="lazy"
+                  />
+                  <figcaption>{project.diagram.caption}</figcaption>
+                </figure>
+              )}
+            </details>
+          </article>
+        ))}
+      </div>
+    </Section>
+    <Section
+      id="articles"
+      title="Technical Articles"
+      description="Engineering writing on distributed systems, backend design and production reliability."
+    >
+      {articles.length ? (
+        <div class="cards two">
+          {articles.slice(0, 4).map(({ id, data }) => (
+            <article class="card">
+              <p class="eyebrow">{data.category}</p>
+              <h3>
+                <a href={`/blog/${id}/`}>{data.title}</a>
+              </h3>
+              <p>{data.description}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="panel article-empty">
+          <BookOpen class="card-icon" size={23} />
+          <p>The first articles are in preparation.</p>
+        </div>
+      )}
+      <a class="button plain" href="/blog/">
+        Visit the engineering blog
+      </a>
+    </Section>
+    <Section id="education" title="Education">
+      <div class="cards three">
+        {education.map(([degree, school, dates]) => (
+          <article class="card">
+            <GraduationCap class="card-icon" size={23} />
+            <p class="date">{dates}</p>
+            <h3>{degree}</h3>
+            <p>{school}</p>
+          </article>
+        ))}
+      </div>
+      <div class="panel additional">
+        <h3>Professional Development</h3>
+        <ul class="tags">
+          {development.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+    {approved.length > 0 && (
+      <Section id="recommendations" title="Recommendations">
+        <div class="cards two">
+          {approved.map((item) => (
+            <figure class="card">
+              <blockquote>{item.text}</blockquote>
+              <figcaption>
+                <a href={item.linkedin}>{item.name}</a>
+                <p>
+                  {item.designation} · {item.organization} · {item.relationship}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Section>
+    )}
+    <Section id="resume" title="Resume">
+      <div class="panel resume-panel">
+        <FileText class="card-icon" size={28} />
+        <div>
+          <h3>{profile.name}</h3>
+          <p>
+            Backend engineering and technical leadership across ZeroBeta and
+            Wabtec / GE Transportation.
+          </p>
+          <p class="date">
+            PDF · {resumeSize} KB · Updated{" "}
+            <time datetime={profile.resume.updated}>{resumeDate}</time>
+          </p>
+          <div class="actions">
+            <a class="button primary" href={profile.resume.url} download>
+              <ArrowDownToLine size={17} /> Download CV
+            </a>
+            <a class="button plain" href={profile.resume.url}>
+              <ExternalLink size={17} /> View CV
+            </a>
+          </div>
+        </div>
+      </div>
+    </Section>
+    <Section
+      id="contact"
+      title="Contact"
+      description="Get in touch about software architecture, engineering leadership or senior backend roles."
+    >
+      <div class="contact-grid">
+        <a href={`mailto:${profile.email}`} class="card">
+          <Mail class="card-icon" size={22} />
+          <span>Email</span>
+          <strong>{profile.email}</strong>
+        </a>
+        <a href={profile.linkedin} class="card">
+          <ContactRound class="card-icon" size={22} />
+          <span>LinkedIn</span>
+          <strong>Professional profile</strong>
+        </a>
+        <a href={`https://${profile.domain}`} class="card">
+          <Earth class="card-icon" size={22} />
+          <span>Website</span>
+          <strong>{profile.domain}</strong>
+        </a>
+        <div class="card">
+          <MapPin class="card-icon" size={22} />
+          <span>Location</span>
+          <strong>{profile.location}</strong>
+        </div>
+        {profile.github && (
+          <a href={profile.github} class="card">
+            <span>GitHub</span>
+            <strong>Technical projects</strong>
+          </a>
+        )}
+        {profile.phone.show && profile.phone.number && (
+          <a href={`tel:${profile.phone.number}`} class="card">
+            <span>Phone</span>
+            <strong>{profile.phone.number}</strong>
+          </a>
+        )}
+      </div>
+    </Section>
+    <footer class="main-footer">
+      <span>{profile.name}</span>
+      <a href="#home">Back to home</a>
+    </footer>
+  </main>
+</Layout>
