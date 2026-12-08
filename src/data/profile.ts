@@ -11,6 +11,9 @@ export const profile = {
   email: "sajeevan3556@gmail.com",
   linkedin: "https://www.linkedin.com/in/sajeeevan/",
   github: "https://github.com/Sajeevan3556",
+  facebook: "https://www.facebook.com/sajeevan.alagendirarajah",
+  x: "https://x.com/sajeevan_offl",
+  photography: "https://www.facebook.com/AJstyle3556",
   phone: { show: false, number: "" },
   resume: {
     url: "/documents/sajeevan-alagendirarajah-cv.pdf",
@@ -47,9 +50,25 @@ export const education = [
   ],
 ];
 
+export const wesEvaluation = {
+  evaluator: "World Education Services (WES)",
+  credential: "Master of Business Administration (MBA)",
+  institution: "University of West London",
+  equivalency: "Master’s degree",
+};
+
 export const development = [
   "BCS Level 4 Certificate in IT",
   "Machine Learning (Stanford / Coursera)",
   "Kubernetes: Basic Architecture (Coursera)",
   "AWS Developer Associate training",
+];
+
+export const awards = [
+  {
+    title: "Winner · Yarl Geek Challenge Senior, Season 5",
+    organizer: "Yarl IT Hub",
+    date: "2016-11-19",
+    dateLabel: "19 November 2016",
+  },
 ];

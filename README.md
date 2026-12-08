@@ -1,6 +1,6 @@
 # Sajeevan Alagendirarajah · Professional portfolio
 
-Static Astro, TypeScript and Tailwind website for `sajeevan3556.com`. Use Node.js 24 to match CI.
+Static Astro, TypeScript and Tailwind website for `sajeevan3556.com`. Use Node.js 26.13.1 to match CI. With nvm, run `nvm install` and `nvm use` in this directory to pick up the pinned version from `.nvmrc`.
 
 ## Run locally
 

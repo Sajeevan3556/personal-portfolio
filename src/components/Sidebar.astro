@@ -19,6 +19,8 @@ import {
   X,
 } from "@lucide/astro";
 import portrait from "../assets/portrait.jpg";
+import FacebookIcon from "./FacebookIcon.astro";
+import XIcon from "./XIcon.astro";
 import { profile, recommendations } from "../data/profile";
 const items = [
   ["home", "Home", House],
@@ -88,6 +90,12 @@ const items = [
             <SquareCode size={17} />
           </a>
         )}
+        <a href={profile.facebook} aria-label="Facebook">
+          <FacebookIcon size={18} />
+        </a>
+        <a href={profile.x} aria-label="X (formerly Twitter)">
+          <XIcon size={17} />
+        </a>
         <a href={`mailto:${profile.email}`} aria-label="Email">
           <Mail size={17} />
         </a>
@@ -102,7 +110,7 @@ const items = [
       ))}
     </nav>
     <div class="sidebar-footer">
-      <small>© {new Date().getUTCFullYear()} Sajeevan Alagendirarajah</small>
+      <small>© {profile.name}</small>
     </div>
   </div>
 </aside>

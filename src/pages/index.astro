@@ -5,9 +5,12 @@ import {
   BookOpen,
   Braces,
   BuildingComplex,
+  Camera,
   Cloud,
   Database,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   GitBranch,
   Earth,
@@ -25,11 +28,17 @@ import { statSync } from "node:fs";
 import Layout from "../layouts/Base.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Hero from "../components/Hero.astro";
+import FacebookIcon from "../components/FacebookIcon.astro";
+import XIcon from "../components/XIcon.astro";
 import Section from "../components/Section.astro";
 import graduationPortrait from "../assets/graduation-portrait.jpg";
+import yarlCertificate from "../assets/yarl-geek-challenge-certificate.jpg";
+import wesCredentialExcerpt from "../assets/wes-credential-excerpt.png";
 import {
   profile,
   education,
+  wesEvaluation,
+  awards,
   development,
   recommendations,
 } from "../data/profile";
@@ -66,7 +75,12 @@ const person = {
   image: new URL("/social.jpg", Astro.site).href,
   jobTitle: profile.role,
   worksFor: { "@type": "Organization", name: profile.company },
-  sameAs: [profile.linkedin, profile.github].filter(Boolean),
+  sameAs: [
+    profile.linkedin,
+    profile.github,
+    profile.facebook,
+    profile.x,
+  ].filter(Boolean),
   address: { "@type": "PostalAddress", addressCountry: "LK" },
   knowsAbout: [
     "Software architecture",
@@ -370,10 +384,74 @@ const person = {
         ))}
       </div>
       <div class="panel additional">
+        <h3>Verified International Academic Qualifications</h3>
+        <p>{wesEvaluation.evaluator}</p>
+        <dl class="profile-details">
+          <div>
+            <dt>Evaluated credential</dt>
+            <dd>
+              {wesEvaluation.credential} · {wesEvaluation.institution}
+            </dd>
+          </div>
+          <div>
+            <dt>Canadian equivalency</dt>
+            <dd>{wesEvaluation.equivalency}</dd>
+          </div>
+        </dl>
+        <details class="certificate">
+          <summary class="button plain">
+            <span class="certificate-show">
+              <Eye size={18} aria-hidden="true" /> View WES assessment
+            </span>
+            <span class="certificate-hide">
+              <EyeOff size={18} aria-hidden="true" /> Hide WES assessment
+            </span>
+          </summary>
+          <figure>
+            <Image
+              src={wesCredentialExcerpt}
+              width={1050}
+              alt="WES assessment excerpt showing the University of West London MBA is equivalent to a Canadian master’s degree"
+            />
+            <figcaption class="date">
+              Credential analysis excerpt from the WES report
+            </figcaption>
+          </figure>
+        </details>
+      </div>
+      <div class="panel additional">
         <h3>Professional Development</h3>
         <ul class="tags">
           {development.map((item) => (
             <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="panel additional">
+        <h3>Awards</h3>
+        <ul>
+          {awards.map(({ title, organizer, date, dateLabel }) => (
+            <li>
+              <strong>{title}</strong>
+              <p class="date">
+                {organizer} · <time datetime={date}>{dateLabel}</time>
+              </p>
+              <details class="certificate">
+                <summary class="button plain">
+                  <span class="certificate-show">
+                    <Eye size={18} aria-hidden="true" /> View certificate
+                  </span>
+                  <span class="certificate-hide">
+                    <EyeOff size={18} aria-hidden="true" /> Hide certificate
+                  </span>
+                </summary>
+                <Image
+                  src={yarlCertificate}
+                  width={900}
+                  alt="Yarl IT Hub certificate naming Sajeevan a winner of the Yarl Geek Challenge Senior, Season 5"
+                />
+              </details>
+            </li>
           ))}
         </ul>
       </div>
@@ -451,6 +529,23 @@ const person = {
             <strong>Technical projects</strong>
           </a>
         )}
+        <a href={profile.facebook} class="card">
+          <FacebookIcon class="card-icon" />
+          <span>Facebook</span>
+          <strong>Personal profile</strong>
+        </a>
+        <a href={profile.x} class="card">
+          <XIcon class="card-icon" />
+          <span>X</span>
+          <strong>@sajeevan_offl</strong>
+        </a>
+        <a href={profile.photography} class="card">
+          <span class="photography-icon">
+            <Camera size={22} aria-hidden="true" />
+          </span>
+          <span>Photography</span>
+          <strong>AJstyle3556</strong>
+        </a>
         {profile.phone.show && profile.phone.number && (
           <a href={`tel:${profile.phone.number}`} class="card">
             <span>Phone</span>

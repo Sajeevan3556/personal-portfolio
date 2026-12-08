@@ -593,6 +593,28 @@ details li + li {
 .architecture-diagram {
   margin-top: 15px;
 }
+.certificate summary {
+  list-style: none;
+}
+.certificate summary::-webkit-details-marker {
+  display: none;
+}
+.certificate summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.certificate:not([open]) .certificate-hide,
+.certificate[open] .certificate-show {
+  display: none;
+}
+.certificate img {
+  width: min(100%, 620px);
+  height: auto;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
 .diagram {
   margin-top: 14px;
   display: grid;
@@ -658,6 +680,16 @@ details li + li {
 .contact-grid span {
   color: var(--muted);
   font-size: 0.875rem;
+}
+.contact-grid .photography-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: #dcefe4;
+  color: #23634e;
 }
 .contact-grid strong {
   overflow-wrap: anywhere;
